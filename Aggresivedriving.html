@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Aggressive Driving – Same Road, Different Lenses</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --border-subtle: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #ecfdf3;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 1.5rem;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 0.25rem;
+    }
+
+    .intro {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin: 0 0 1rem;
+    }
+
+    .scenario-box {
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #f9fafb;
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.9rem;
+      font-size: 0.9rem;
+    }
+
+    .scenario-title {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .scenario-title span.emoji {
+      font-size: 1.2rem;
+    }
+
+    .scenario-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr);
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .panel {
+      background: #f9fafb;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      padding: 0.75rem;
+      min-height: 200px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.95rem;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    .panel-title span.emoji {
+      font-size: 1.2rem;
+    }
+
+    .panel-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      display: flex;
+      gap: 0.5rem;
+      cursor: grab;
+      align-items: flex-start;
+      font-size: 0.9rem;
+    }
+
+    .card.dragging {
+      opacity: 0.75;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    .card-icon {
+      font-size: 1.1rem;
+      padding-top: 0.1rem;
+    }
+
+    .card-text {
+      flex: 1;
+    }
+
+    .person-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    .person {
+      background: #fff;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      padding: 0.6rem 0.6rem 0.5rem;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .person-header {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .person-icon {
+      font-size: 1.3rem;
+    }
+
+    .person-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .person-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .person-dropzone {
+      flex: 1;
+      border-radius: 10px;
+      border: 1px dashed #d1d5db;
+      padding: 0.3rem;
+      min-height: 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .person-dropzone.over {
+      background: #eff6ff;
+      border-color: var(--primary);
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+
+    button {
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .result {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .card.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+    }
+
+    .card.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.3rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Aggressive Driving – Same Road, Different Lenses</h1>
+    <p class="intro">
+      Drag each interpretation card onto the person who is most likely to see the situation that way.
+      Then click <strong>Check answers</strong> to compare with one possible mapping.
+    </p>
+
+    <div class="scenario-box">
+      <div class="scenario-title">
+        <span class="emoji">🚗</span>
+        <span>Scenario</span>
+      </div>
+      <div>
+        You are walking along a busy road. A pickup truck with dark windows is weaving through traffic:
+        it speeds up, cuts off other drivers without signaling, honks loudly, and the driver gestures angrily
+        out the window before racing away.
+      </div>
+      <div class="scenario-note">
+        People with different lived experiences and cultures may interpret this same behavior very differently.
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- Left: interpretations -->
+      <section class="panel" aria-label="Interpretations to sort">
+        <div class="panel-title">
+          <span class="emoji">🧩</span>
+          <span>Interpretation cards</span>
+        </div>
+        <p class="panel-subtitle">
+          Drag each card onto the person who might interpret the driving in that way.
+        </p>
+        <div id="start-zone" class="cards-grid" aria-label="Unsorted interpretations">
+          <!-- Cards injected by JavaScript -->
+        </div>
+      </section>
+
+      <!-- Right: personas -->
+      <section class="panel" aria-label="People with different lived experiences">
+        <div class="panel-title">
+          <span class="emoji">👥</span>
+          <span>Different lenses</span>
+        </div>
+        <p class="panel-subtitle">
+          Same behavior, different lived experiences and cultural norms.
+        </p>
+        <div class="person-grid" id="person-grid">
+          <!-- Personas injected by JavaScript -->
+        </div>
+      </section>
+    </div>
+
+    <div class="buttons">
+      <button class="primary" id="check-btn">Check answers</button>
+      <button class="secondary" id="reset-btn">Reset</button>
+      <button class="secondary" id="show-btn">Show one possible mapping</button>
+    </div>
+
+    <div class="result" id="result"></div>
+    <div class="hint">
+      This activity shows just one way these perspectives might line up. In real life, people’s reactions can overlap.
+      The key point: cultural and contextual nuances shape how “aggressive driving” is experienced.
+    </div>
+  </div>
+
+  <script>
+    // --- Data definitions ---
+
+    const personas = [
+      {
+        id: "khalid",
+        name: "Khalid – remembers armed convoys",
+        icon: "🛡️",
+        description:
+          "Grew up in a conflict area where fast, unpredictable driving often signaled armed groups or danger."
+      },
+      {
+        id: "grace",
+        name: "Grace – city commuter",
+        icon: "🚇",
+        description:
+          "Spends hours in traffic every week and is used to crowded roads, honking, and impatient drivers."
+      },
+      {
+        id: "lado",
+        name: "Officer Lado – traffic police",
+        icon: "👮",
+        description:
+          "Trained to watch for violations of road rules and behavior that could cause accidents or injuries."
+      },
+      {
+        id: "samira",
+        name: "Samira – local business owner",
+        icon: "🏪",
+        description:
+          "Lives in a culture where bold, confident driving is sometimes admired as a sign of status or skill."
+      }
+    ];
+
+    const interpretations = [
+      {
+        id: "i1",
+        text: "This feels like an intimidation tactic, like someone trying to show power over everyone else on the road.",
+        icon: "⚠️",
+        correctPerson: "khalid"
+      },
+      {
+        id: "i2",
+        text: "It reminds me of times when armed vehicles sped through town. My body tenses up and I start looking for exits.",
+        icon: "💥",
+        correctPerson: "khalid"
+      },
+      {
+        id: "i3",
+        text: "It’s annoying and rude, but honestly this is just everyday traffic here. I mostly worry about being late.",
+        icon: "⌛",
+        correctPerson: "grace"
+      },
+      {
+        id: "i4",
+        text: "People drive like this all the time in the city. If I reacted strongly every time, I’d never get anywhere.",
+        icon: "😒",
+        correctPerson: "grace"
+      },
+      {
+        id: "i5",
+        text: "This is dangerous driving that clearly increases the risk of a crash. I’m thinking about fines and enforcement.",
+        icon: "📋",
+        correctPerson: "lado"
+      },
+      {
+        id: "i6",
+        text: "Cutting off other drivers without signaling and speeding through traffic are clear violations of the law.",
+        icon: "⚖️",
+        correctPerson: "lado"
+      },
+      {
+        id: "i7",
+        text: "Honestly, some people here would say this driver is skilled. They know how to move fast and command the road.",
+        icon: "🏁",
+        correctPerson: "samira"
+      },
+      {
+        id: "i8",
+        text: "Friends might even praise this as confident driving, especially if arriving quickly is seen as success.",
+        icon: "🌟",
+        correctPerson: "samira"
+      }
+    ];
+
+    const startZone = document.getElementById("start-zone");
+    const personGrid = document.getElementById("person-grid");
+    const resultEl = document.getElementById("result");
+    let currentDraggedCard = null;
+
+    // --- UI creation ---
+
+    function createCard(item) {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.draggable = true;
+      card.id = item.id;
+      card.dataset.interpretationId = item.id;
+
+      const iconEl = document.createElement("div");
+      iconEl.className = "card-icon";
+      iconEl.textContent = item.icon;
+
+      const textEl = document.createElement("div");
+      textEl.className = "card-text";
+      textEl.textContent = item.text;
+
+      card.appendChild(iconEl);
+      card.appendChild(textEl);
+
+      card.addEventListener("dragstart", (e) => {
+        currentDraggedCard = card;
+        card.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+      });
+
+      card.addEventListener("dragend", () => {
+        currentDraggedCard = null;
+        card.classList.remove("dragging");
+      });
+
+      return card;
+    }
+
+    function createPersonColumn(person) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "person";
+      wrapper.dataset.personId = person.id;
+
+      const header = document.createElement("div");
+      header.className = "person-header";
+
+      const iconEl = document.createElement("div");
+      iconEl.className = "person-icon";
+      iconEl.textContent = person.icon;
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "person-name";
+      nameEl.textContent = person.name;
+
+      header.appendChild(iconEl);
+      header.appendChild(nameEl);
+
+      const descEl = document.createElement("div");
+      descEl.className = "person-desc";
+      descEl.textContent = person.description;
+
+      const dropzone = document.createElement("div");
+      dropzone.className = "person-dropzone";
+      dropzone.dataset.personId = person.id;
+
+      addDropzoneHandlers(dropzone);
+
+      wrapper.appendChild(header);
+      wrapper.appendChild(descEl);
+      wrapper.appendChild(dropzone);
+
+      return wrapper;
+    }
+
+    function addDropzoneHandlers(zone) {
+      zone.addEventListener("dragover", (e) => {
+        if (!currentDraggedCard) return;
+        e.preventDefault();
+        zone.classList.add("over");
+        e.dataTransfer.dropEffect = "move";
+      });
+
+      zone.addEventListener("dragleave", () => {
+        zone.classList.remove("over");
+      });
+
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("over");
+        if (!currentDraggedCard) return;
+        zone.appendChild(currentDraggedCard);
+        clearFeedback();
+      });
+    }
+
+    function buildInterface() {
+      // interpretations
+      startZone.innerHTML = "";
+      interpretations.forEach((it) => {
+        const card = createCard(it);
+        startZone.appendChild(card);
+      });
+
+      // make start zone a dropzone too
+      addDropzoneHandlers(startZone);
+
+      // personas
+      personGrid.innerHTML = "";
+      personas.forEach((p) => {
+        const col = createPersonColumn(p);
+        personGrid.appendChild(col);
+      });
+    }
+
+    // --- Logic helpers ---
+
+    function clearFeedback() {
+      resultEl.textContent = "";
+      document.querySelectorAll(".card").forEach((card) => {
+        card.classList.remove("correct", "incorrect");
+      });
+    }
+
+    function checkAnswers() {
+      let correctCount = 0;
+      const total = interpretations.length;
+
+      clearFeedback();
+
+      interpretations.forEach((it) => {
+        const card = document.getElementById(it.id);
+        if (!card) return;
+
+        const parentDropzone = card.closest(".person-dropzone, #start-zone");
+        const parentPersonId = parentDropzone?.dataset?.personId || null;
+
+        if (!parentPersonId) {
+          card.classList.add("incorrect");
+          return;
+        }
+
+        if (parentPersonId === it.correctPerson) {
+          correctCount++;
+          card.classList.add("correct");
+        } else {
+          card.classList.add("incorrect");
+        }
+      });
+
+      resultEl.textContent =
+        `In this example mapping, ${correctCount} of ${total} cards match the suggested perspective. ` +
+        `Remember: in real life, people’s reactions can overlap or differ for many reasons.`;
+    }
+
+    function resetGame() {
+      clearFeedback();
+      interpretations.forEach((it) => {
+        const card = document.getElementById(it.id);
+        if (card) startZone.appendChild(card);
+      });
+    }
+
+    function showAnswers() {
+      clearFeedback();
+
+      interpretations.forEach((it) => {
+        const card = document.getElementById(it.id);
+        if (!card) return;
+        const correctZone = document.querySelector(
+          `.person-dropzone[data-person-id="${it.correctPerson}"]`
+        );
+        if (correctZone) {
+          correctZone.appendChild(card);
+          card.classList.add("correct");
+        }
+      });
+
+      resultEl.textContent =
+        "Here is one way these interpretations could line up with each person’s lived experience and context.";
+    }
+
+    // --- Wire up buttons ---
+    document.getElementById("check-btn").addEventListener("click", checkAnswers);
+    document.getElementById("reset-btn").addEventListener("click", resetGame);
+    document.getElementById("show-btn").addEventListener("click", showAnswers);
+
+    // Initialize
+    buildInterface();
+  </script>
+</body>
+</html>
